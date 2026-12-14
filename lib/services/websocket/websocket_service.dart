@@ -1,7 +1,7 @@
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class WebSocketService {
-  static final Uri _endpoint = Uri.parse('ws://192.168.35.4:8080/ws');
+  static final Uri _endpoint = Uri.parse('ws://192.168.35.147:8080/ws');
 
   WebSocketChannel? _channel;
 
