@@ -7,8 +7,8 @@ class WebSocketService {
 
   Future<Stream<Object?>> connect() async {
     final channel = WebSocketChannel.connect(_endpoint);
-    _channel = channel;
     await channel.ready;
+    _channel = channel;
     return channel.stream;
   }
 
