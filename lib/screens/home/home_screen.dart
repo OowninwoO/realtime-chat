@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:realtime_chat/api/dio_client.dart';
+import 'package:realtime_chat/api/room/room_api.dart';
 import 'package:realtime_chat/providers/websocket/websocket_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -27,6 +29,16 @@ class HomeScreen extends ConsumerWidget {
             ElevatedButton(
               onPressed: notifier.disconnect,
               child: const Text('연결 종료'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                try {
+                  await RoomApi(dioClient).createRoom();
+                } catch (error) {
+                  debugPrint('방 생성 실패: $error');
+                }
+              },
+              child: const Text('방 생성'),
             ),
           ],
         ),
