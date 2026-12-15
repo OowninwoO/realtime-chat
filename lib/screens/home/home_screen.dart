@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:realtime_chat/api/dio_client.dart';
 import 'package:realtime_chat/api/room/room_api.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -14,7 +13,7 @@ class HomeScreen extends StatelessWidget {
         child: ElevatedButton(
           onPressed: () async {
             try {
-              final room = await RoomApi(dioClient).createRoom();
+              final room = await RoomApi.createRoom();
 
               context.push('/room', extra: room);
             } catch (error) {
