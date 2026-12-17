@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:realtime_chat/providers/user/user_me_provider.dart';
-import 'package:realtime_chat/screens/home/widgets/login_dialog.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -10,24 +9,17 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userId = ref.watch(userMeProvider);
+    if (userId == null) return const SizedBox.shrink();
 
     return Scaffold(
-      appBar: AppBar(title: Text(userId?.toString() ?? 'Unknown')),
+      appBar: AppBar(title: Text(userId.toString())),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ElevatedButton(
-              onPressed: () async {
-                final id = await showDialog<int>(
-                  context: context,
-                  builder: (_) => const LoginDialog(),
-                );
-                if (id == null) return;
-
-                ref.read(userMeProvider.notifier).login(id);
-              },
-              child: Text(userId == null ? '로그인' : '아이디 변경'),
+              onPressed: () => ref.read(userMeProvider.notifier).logout(),
+              child: const Text('로그아웃'),
             ),
             const SizedBox(height: 12),
             ElevatedButton(

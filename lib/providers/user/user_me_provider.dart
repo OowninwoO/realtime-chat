@@ -11,4 +11,8 @@ class UserMeNotifier extends Notifier<int?> {
   void login(int userId) {
     state = userId;
   }
+
+  void logout() {
+    state = null;
+  }
 }
