@@ -22,7 +22,7 @@ class RoomListScreen extends ConsumerWidget {
                 final room = await ref
                     .read(roomListProvider.notifier)
                     .createRoom();
-                context.push('/room', extra: room);
+                context.push('/room-list/${room.id}', extra: room);
               } catch (error) {
                 debugPrint('방 생성 실패: $error');
               }
@@ -52,7 +52,7 @@ class RoomListScreen extends ConsumerWidget {
 
               return ListTile(
                 title: Text(room.name),
-                onTap: () => context.push('/room', extra: room),
+                onTap: () => context.push('/room-list/${room.id}', extra: room),
               );
             },
           );
