@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:realtime_chat/utils/logger_util.dart';
 
 final userMeProvider = StreamProvider<User?>(
   (ref) => FirebaseAuth.instance.authStateChanges(),
@@ -24,6 +24,6 @@ Future<void> signOut() async {
       FirebaseAuth.instance.signOut(),
     ]);
   } catch (e) {
-    debugPrint('로그아웃 실패: $e');
+    LoggerUtil.e('로그아웃 실패', error: e);
   }
 }

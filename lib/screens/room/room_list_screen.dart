@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:realtime_chat/providers/room/room_list_provider.dart';
+import 'package:realtime_chat/utils/logger_util.dart';
 
 class RoomListScreen extends ConsumerWidget {
   const RoomListScreen({super.key});
@@ -24,7 +25,7 @@ class RoomListScreen extends ConsumerWidget {
                     .createRoom();
                 context.push('/room-list/${room.id}', extra: room);
               } catch (e) {
-                debugPrint('방 생성 실패: $e');
+                LoggerUtil.e('방 생성 실패', error: e);
               }
             },
           ),
