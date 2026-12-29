@@ -16,8 +16,7 @@ class RoomListScreen extends ConsumerWidget {
         title: const Text('채팅방 목록'),
         actions: [
           IconButton(
-            tooltip: '방 생성',
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add, semanticLabel: '방 생성'),
             onPressed: () async {
               try {
                 final room = await ref
