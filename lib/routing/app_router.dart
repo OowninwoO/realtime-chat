@@ -8,23 +8,33 @@ import 'package:realtime_chat/screens/login/login_screen.dart';
 import 'package:realtime_chat/screens/main_screen.dart';
 import 'package:realtime_chat/screens/room/room_list_screen.dart';
 import 'package:realtime_chat/screens/room/room_screen.dart';
+import 'package:realtime_chat/screens/splash_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: '/home',
+    initialLocation: '/splash',
     redirect: (context, state) {
-      final loggedIn = ref.read(userMeProvider).value != null;
+      final userState = ref.read(userMeProvider);
+      final isOnSplash = state.matchedLocation == '/splash';
       final isOnLogin = state.matchedLocation == '/login';
 
-      if (!loggedIn) {
+      if (userState.isLoading) {
+        return isOnSplash ? null : '/splash';
+      }
+
+      if (userState.hasError || userState.value == null) {
         return isOnLogin ? null : '/login';
       }
 
-      return isOnLogin ? '/home' : null;
+      return isOnSplash || isOnLogin ? '/home' : null;
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

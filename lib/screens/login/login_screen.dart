@@ -1,65 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:realtime_chat/providers/user/user_me_provider.dart';
 import 'package:realtime_chat/utils/toast_util.dart';
 
-class LoginScreen extends ConsumerStatefulWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
-  bool _busy = false;
-
+class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
-    if (_busy) return;
-    setState(() => _busy = true);
+    final overlay = context.loaderOverlay;
+    if (overlay.visible) return;
+
+    overlay.show();
+
     try {
       await signInWithGoogle();
     } catch (e) {
-      if (!mounted) return;
       if (e is GoogleSignInException &&
-          e.code == GoogleSignInExceptionCode.canceled)
+          e.code == GoogleSignInExceptionCode.canceled) {
         return;
+      }
       ToastUtil.error('Google 로그인에 실패했어요. 다시 시도해 주세요.');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      overlay.hide();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final session = ref.watch(userMeProvider);
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: session.isLoading || session.value != null
-              ? const CircularProgressIndicator()
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.forum_rounded, size: 48),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Realtime Chat',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 32),
-                    if (session.hasError)
-                      TextButton(
-                        onPressed: () => ref.invalidate(userMeProvider),
-                        child: const Text('로그인 상태 다시 확인'),
-                      )
-                    else
-                      FilledButton(
-                        onPressed: _busy ? null : _login,
-                        child: Text(_busy ? '로그인 중…' : 'Google로 로그인'),
-                      ),
-                  ],
-                ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.forum_rounded),
+              const SizedBox(height: 12),
+              const Text('Realtime Chat'),
+              const SizedBox(height: 32),
+              FilledButton(onPressed: _login, child: const Text('Google로 로그인')),
+            ],
+          ),
         ),
       ),
     );
