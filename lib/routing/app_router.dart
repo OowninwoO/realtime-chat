@@ -15,7 +15,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: '/home',
     redirect: (context, state) {
-      final loggedIn = ref.read(userMeProvider) != null;
+      final loggedIn = ref.read(userMeProvider).value != null;
       final isOnLogin = state.matchedLocation == '/login';
 
       if (!loggedIn) {

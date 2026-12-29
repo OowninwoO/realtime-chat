@@ -48,8 +48,8 @@ class WebSocketNotifier extends Notifier<WebSocketStatus> {
       );
       state = WebSocketStatus.connected;
       debugPrint('웹소켓 연결 성공');
-    } catch (error) {
-      debugPrint('웹소켓 연결 실패: $error');
+    } catch (e) {
+      debugPrint('웹소켓 연결 실패: $e');
       await _cleanup();
       state = WebSocketStatus.disconnected;
     }
@@ -63,8 +63,8 @@ class WebSocketNotifier extends Notifier<WebSocketStatus> {
 
     try {
       _service.sendMessage(message);
-    } catch (error) {
-      debugPrint('전송 오류: $error');
+    } catch (e) {
+      debugPrint('전송 오류: $e');
     }
   }
 
@@ -83,8 +83,8 @@ class WebSocketNotifier extends Notifier<WebSocketStatus> {
 
     try {
       await Future.wait<void>([?subscription?.cancel(), _service.disconnect()]);
-    } catch (error) {
-      debugPrint('연결 종료 오류: $error');
+    } catch (e) {
+      debugPrint('연결 종료 오류: $e');
     }
   }
 }

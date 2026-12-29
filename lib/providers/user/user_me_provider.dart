@@ -1,18 +1,29 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
-final userMeProvider = NotifierProvider<UserMeNotifier, int?>(
-  UserMeNotifier.new,
+final userMeProvider = StreamProvider<User?>(
+  (ref) => FirebaseAuth.instance.authStateChanges(),
 );
 
-class UserMeNotifier extends Notifier<int?> {
-  @override
-  int? build() => null;
+Future<void> signInWithGoogle() async {
+  final account = await GoogleSignIn.instance.authenticate();
+  final token = account.authentication.idToken;
+  if (token == null) throw StateError('Google ID token missing');
 
-  void login(int userId) {
-    state = userId;
-  }
+  await FirebaseAuth.instance.signInWithCredential(
+    GoogleAuthProvider.credential(idToken: token),
+  );
+}
 
-  void logout() {
-    state = null;
+Future<void> signOut() async {
+  try {
+    await Future.wait<void>([
+      GoogleSignIn.instance.signOut(),
+      FirebaseAuth.instance.signOut(),
+    ]);
+  } catch (e) {
+    debugPrint('로그아웃 실패: $e');
   }
 }

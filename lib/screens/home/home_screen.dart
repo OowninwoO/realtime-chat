@@ -7,15 +7,21 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final userId = ref.watch(userMeProvider);
-    if (userId == null) return const SizedBox.shrink();
+    final user = ref.watch(userMeProvider).value;
+    if (user == null) return const SizedBox.shrink();
 
     return Scaffold(
-      appBar: AppBar(title: Text(userId.toString())),
+      appBar: AppBar(title: const Text('홈')),
       body: Center(
-        child: ElevatedButton(
-          onPressed: () => ref.read(userMeProvider.notifier).logout(),
-          child: const Text('로그아웃'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(user.displayName ?? user.email ?? 'Google 사용자'),
+            if (user.displayName != null && user.email != null)
+              Text(user.email!),
+            const SizedBox(height: 16),
+            OutlinedButton(onPressed: signOut, child: const Text('로그아웃')),
+          ],
         ),
       ),
     );

@@ -23,8 +23,8 @@ class RoomListScreen extends ConsumerWidget {
                     .read(roomListProvider.notifier)
                     .createRoom();
                 context.push('/room-list/${room.id}', extra: room);
-              } catch (error) {
-                debugPrint('방 생성 실패: $error');
+              } catch (e) {
+                debugPrint('방 생성 실패: $e');
               }
             },
           ),

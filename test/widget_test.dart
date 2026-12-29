@@ -1,15 +1,22 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:realtime_chat/main.dart';
+import 'package:realtime_chat/providers/user/user_me_provider.dart';
 
 void main() {
-  testWidgets('앱을 시작하면 웹소켓 테스트 화면이 표시된다', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+  testWidgets('로그아웃 상태에서는 Google 로그인 화면이 표시된다', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userMeProvider.overrideWith((ref) => Stream<User?>.value(null)),
+        ],
+        child: const MyApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('웹소켓 테스트'), findsOneWidget);
-    expect(find.text('연결'), findsOneWidget);
-    expect(find.text('메시지 전송'), findsOneWidget);
-    expect(find.text('연결 종료'), findsOneWidget);
+    expect(find.text('Google로 로그인'), findsOneWidget);
+    expect(find.text('채팅방'), findsNothing);
   });
 }
