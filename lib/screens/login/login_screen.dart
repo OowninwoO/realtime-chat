@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:realtime_chat/providers/user/user_me_provider.dart';
+import 'package:realtime_chat/utils/toast_util.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -23,9 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (e is GoogleSignInException &&
           e.code == GoogleSignInExceptionCode.canceled)
         return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Google 로그인에 실패했어요. 다시 시도해 주세요.')),
-      );
+      ToastUtil.error('Google 로그인에 실패했어요. 다시 시도해 주세요.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
