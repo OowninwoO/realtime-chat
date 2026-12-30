@@ -4,10 +4,15 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:realtime_chat/providers/user/user_me_provider.dart';
 import 'package:realtime_chat/utils/toast_util.dart';
 
-class LoginScreen extends ConsumerWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
-  Future<void> _login(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  Future<void> _login() async {
     final overlay = context.loaderOverlay;
     if (overlay.visible) return;
 
@@ -23,7 +28,7 @@ class LoginScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -34,10 +39,7 @@ class LoginScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               const Text('Realtime Chat'),
               const SizedBox(height: 32),
-              FilledButton(
-                onPressed: () => _login(context, ref),
-                child: const Text('Google로 로그인'),
-              ),
+              FilledButton(onPressed: _login, child: const Text('Google로 로그인')),
             ],
           ),
         ),

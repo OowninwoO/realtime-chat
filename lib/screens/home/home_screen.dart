@@ -4,10 +4,15 @@ import 'package:realtime_chat/providers/user/user_me_provider.dart';
 import 'package:realtime_chat/utils/logger_util.dart';
 import 'package:realtime_chat/utils/toast_util.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
-  Future<void> _signOut(WidgetRef ref) async {
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  Future<void> _signOut() async {
     try {
       await ref.read(userMeProvider.notifier).signOut();
     } catch (e) {
@@ -17,11 +22,9 @@ class HomeScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final user = ref.watch(userMeProvider).value;
     if (user == null) return const SizedBox.shrink();
-    final displayName = user.displayName;
-    final email = user.email;
 
     return Scaffold(
       appBar: AppBar(title: const Text('홈')),
@@ -29,13 +32,9 @@ class HomeScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(displayName ?? email ?? 'Google 사용자'),
-            if (displayName != null && email != null) Text(email),
+            Text(user.displayName ?? '익명'),
             const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () => _signOut(ref),
-              child: const Text('로그아웃'),
-            ),
+            OutlinedButton(onPressed: _signOut, child: const Text('로그아웃')),
           ],
         ),
       ),
