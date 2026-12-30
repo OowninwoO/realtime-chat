@@ -1,29 +1,32 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:realtime_chat/utils/logger_util.dart';
+import 'package:realtime_chat/api/auth/auth_api.dart';
+import 'package:realtime_chat/models/user/user.dart';
+import 'package:realtime_chat/services/auth_service.dart';
 
-final _firebaseAuth = FirebaseAuth.instance;
-final _googleSignIn = GoogleSignIn.instance;
-
-final userMeProvider = StreamProvider<User?>(
-  (ref) => _firebaseAuth.authStateChanges(),
+final userMeProvider = AsyncNotifierProvider<UserMeNotifier, User?>(
+  UserMeNotifier.new,
 );
 
-Future<void> signInWithGoogle() async {
-  final account = await _googleSignIn.authenticate();
-  final token = account.authentication.idToken;
-  if (token == null) throw StateError('Google ID token missing');
+class UserMeNotifier extends AsyncNotifier<User?> {
+  @override
+  Future<User?> build() async {
+    if (AuthService.currentUser == null) return null;
 
-  await _firebaseAuth.signInWithCredential(
-    GoogleAuthProvider.credential(idToken: token),
-  );
-}
+    return _login();
+  }
 
-Future<void> signOut() async {
-  try {
-    await Future.wait<void>([_googleSignIn.signOut(), _firebaseAuth.signOut()]);
-  } catch (e) {
-    LoggerUtil.e('로그아웃 실패', error: e);
+  Future<void> signInWithGoogle() async {
+    await AuthService.signInWithGoogle();
+    state = AsyncData(await _login());
+  }
+
+  Future<User> _login() async {
+    final res = await AuthApi.login();
+    return User.fromJson(res['data']);
+  }
+
+  Future<void> signOut() async {
+    await AuthService.signOut();
+    state = const AsyncData(null);
   }
 }

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:realtime_chat/services/auth_service.dart';
 import 'package:realtime_chat/utils/logger_util.dart';
 
 final dioClient =
@@ -25,7 +25,7 @@ void _onRequest(
   final caller = options.extra['caller'] ?? 'unknown';
   LoggerUtil.d('[REQ][$caller] ${options.method} ${options.uri.path}');
 
-  final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+  final token = await AuthService.idToken;
   if (token != null && token.isNotEmpty) {
     options.headers['Authorization'] = 'Bearer $token';
   }
